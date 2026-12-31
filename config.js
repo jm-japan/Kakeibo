@@ -2,8 +2,8 @@
 // Only the two Google accounts named in the Firestore rules can read or change the household data.
 window.FIREBASE_CONFIG = {
   databaseId: "Kakeibo",
-  apiKey: "IzaSyDmHiBVY5HB5Tj0AevSoVdNaRMq_HE4rGs",
-  authDomain: "wkakeibo-jm2027.firebaseapp.com",
+  apiKey: "AIzaSyDmHiBVY5HB5Tj0AevSoVdNaRMq_HE4rGs",
+  authDomain: "kakeibo-jm2027.firebaseapp.com",
   projectId: "kakeibo-jm2027",
   storageBucket: "kakeibo-jm2027.firebasestorage.app",
   messagingSenderId: "364316412111",
