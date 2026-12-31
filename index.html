@@ -1,0 +1,324 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#d9e8e2">
+<title>Kakeibo for two</title>
+<meta name="claude:search" content="A household spending tracker for two people, in English and Japanese. Shows where the money goes each month by category, lets each expense be split or belong to one person, adds monthly bills by itself and keeps a running balance. Mid-century geometric shapes in sage, powder blue, butter and lavender pastels. Similar to a kakeibo or a couples budget app.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%23a9c5b0'/%3E%3Cpath d='M5 27C5 15 15 5 27 5C27 17 17 27 5 27Z' fill='%23f6f1e1'/%3E%3Cpath d='M5 27L27 5C27 17 17 27 5 27Z' fill='%232f5f5c'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Jost:wght@400;500&family=Zen+Kaku+Gothic+New:wght@400;500&display=swap">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fbf9f3,#1b2322);--ink:light-dark(#24302f,#f1eee3);--soft:light-dark(#5f6b68,#a9b5b0);--line:light-dark(#e2e0d5,#34403e);--field:light-dark(#f0eee4,#273130);--head:light-dark(#d9e8e2,#243533);--red:light-dark(#855400,#efcf7a);--btn:#2f5f5c;--sky:light-dark(#2f5f5c,#a9d3c4);--art:url(shapes.svg) 0 0/384px}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:400 15px/1.5 Jost,"Zen Kaku Gothic New","Hiragino Sans","Noto Sans JP",system-ui,sans-serif;overflow-x:clip;padding-bottom:104px}
+button,input,select{font:inherit;color:inherit}
+button{min-height:44px;border:0;border-radius:22px;background:var(--field);padding:6px 16px;cursor:pointer;font-weight:500;font-size:14px}
+input:not([type=checkbox],[type=radio]),select{width:100%;min-height:46px;border:0;border-bottom:1.5px solid var(--line);border-radius:6px 6px 0 0;background:var(--field);padding:8px 12px;font-size:16px}
+:focus-visible{outline:2px solid var(--sky);outline-offset:2px}
+[hidden]{display:none!important}.main{background:var(--btn);color:#fff}.wrap{max-width:640px;margin:auto;padding:0 20px}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+header{background:var(--head);padding-bottom:20px}
+.art{background:var(--art);height:64px}
+.bar{display:flex;align-items:center;justify-content:space-between;gap:8px;padding-top:8px}.bar button{background:none;padding:6px 8px;font-size:13px}
+#lang{display:flex;margin-left:-8px}#lang button{color:var(--soft)}#lang button[aria-pressed=true]{color:var(--ink);text-decoration:underline;text-decoration-thickness:2px;text-underline-offset:6px}#setBtn{margin-right:-8px}
+.mon{display:flex;align-items:center;gap:4px;margin:8px 0 0 -12px}.mon button{background:none;width:44px;padding:0;font-size:20px}.mon button:disabled{opacity:.25}
+.mon:has(#prev[hidden]){margin-left:0}
+h1{font-size:16px;font-weight:500;margin:0;text-align:center}
+#total{font-size:44px;font-weight:400;line-height:1.05;letter-spacing:-.02em;margin-top:2px;font-variant-numeric:tabular-nums}
+#sub,#status{font-size:13px;margin:6px 0 0;color:light-dark(#46544f,#b9c5c0)}#status:empty{display:none}
+nav{display:grid;grid-template-columns:repeat(4,1fr);max-width:640px;margin:auto;padding:0 12px;position:sticky;top:0;background:var(--bg);z-index:2;box-shadow:0 1px 0 var(--line)}
+nav button{background:none;border-radius:0;min-height:48px;padding:8px 2px;font-size:14px;color:var(--soft);border-bottom:2px solid transparent}nav button[aria-selected=true]{color:var(--ink);border-color:var(--sky)}
+h2{font-size:17px;font-weight:500;margin:28px 0 8px;line-height:1.3}.note{color:var(--soft);font-size:13px;margin:4px 0}
+.cat{display:block;width:100%;text-align:start;background:none;border-radius:0;padding:9px 0;font-weight:400;font-size:15px}
+.cat .h{display:flex;justify-content:space-between;gap:12px}.cat .t{display:block;height:12px;background:var(--field);border-radius:6px;overflow:hidden;margin:5px 0 3px}.cat i{display:block;height:100%;border-radius:6px}
+.cat small{color:var(--soft);font-size:13px}
+.day{font-size:13px;color:var(--soft);margin:22px 0 0}
+.row{display:grid;grid-template-columns:12px 1fr auto;gap:12px;align-items:center;width:100%;text-align:start;background:none;border-radius:0;border-bottom:1px solid var(--line);padding:11px 0;font-weight:400;font-size:15px}
+.dot{width:12px;height:12px;border-radius:50%;flex:none}.row b,.row small{display:block;overflow-wrap:anywhere}.row b,.ln b{font-weight:500}.row small{color:var(--soft);font-size:13px}.row .warn{color:var(--red);font-weight:500}
+.amt{font-weight:500;font-variant-numeric:tabular-nums;text-align:end;white-space:nowrap}
+.pmr{display:grid;grid-template-columns:1fr auto;gap:8px;align-items:center}
+.owe{background:light-dark(#f4e6b4,#3a3a2a);border-radius:12px;padding:20px;margin:22px 0 10px}.owe+.owe{background:light-dark(#d5e5ec,#27373d);margin-top:0}.owe p{margin:0}.owe .big{font-size:34px;font-weight:400;letter-spacing:-.02em;line-height:1.2;font-variant-numeric:tabular-nums}.owe button{margin-top:14px}.owe button:not(.main){background:var(--ink);color:var(--bg)}
+.empty{text-align:center;padding:36px 12px;color:var(--soft)}
+.start{background:var(--art);margin:24px 0;border-radius:12px;min-height:384px;display:grid;place-content:center;gap:28px;justify-items:center;padding:20px}.start button{font-size:16px;min-height:50px;padding:10px 26px;box-shadow:0 0 0 6px var(--bg)}.start button:not(.main){background:var(--bg);color:var(--ink)}
+.fab{position:fixed;inset:auto 0 0;padding:12px 20px calc(14px + env(safe-area-inset-bottom));background:var(--bg);border-top:1px solid var(--line);z-index:3}.fab button{display:block;width:100%;max-width:600px;margin:auto;min-height:50px;border-radius:25px;font-size:16px}
+dialog{border:0;padding:0;background:var(--bg);color:var(--ink);width:min(540px,100%);max-width:100%;max-height:94dvh;margin:auto auto 0;border-radius:16px 16px 0 0;overflow:auto}
+@media(min-width:600px){dialog{margin:auto;border-radius:16px}}dialog::backdrop{background:#16201fb3}
+dialog form{padding:20px 20px 24px}dialog h2{margin:0;font-size:20px}
+label,legend{font-weight:500;font-size:14px;display:block;margin:16px 0 6px;padding:0}
+fieldset{border:0;margin:0;padding:16px 0 0}legend{margin:0;float:left;width:100%;padding-bottom:6px}
+.chips{display:flex;flex-wrap:wrap;gap:8px;clear:both}.chips label{margin:0;position:relative;cursor:pointer;font-weight:400}.chips input{position:absolute;inset:0;opacity:0;width:100%;height:100%;margin:0}
+.chips span{display:flex;align-items:center;gap:8px;min-height:44px;padding:6px 14px;background:var(--field);border-radius:22px;overflow-wrap:anywhere}
+.chips input:checked+span{background:var(--btn);color:#fff}.chips input:focus-visible+span{outline:2px solid var(--sky);outline-offset:2px}
+.big-in{font-size:28px!important;font-weight:400;min-height:58px!important}.two{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.cash{display:flex;gap:8px}.cash input{flex:1}
+.mon2{display:flex;align-items:center;justify-content:space-between;margin-top:8px}.mon2 b{font-weight:500;font-size:14px}.mon2 button{width:44px;padding:0;font-size:20px}
+.diff{background:light-dark(#d5e5ec,#27373d);border-radius:12px;padding:12px 16px;margin-top:12px;display:grid;gap:2px}.diff b{font-size:20px;font-weight:500}.ok{color:var(--sky)}.bad{color:var(--red)}
+.ln{display:grid;grid-template-columns:26px 1fr auto;gap:12px;align-items:center;margin:0;padding:10px 0;border-bottom:1px solid var(--line);cursor:pointer;font-weight:400;font-size:15px}.ln input{width:22px;height:22px;margin:0;accent-color:var(--btn)}.ln b,.ln small{display:block;overflow-wrap:anywhere}.ln small{color:var(--soft);font-size:13px}
+.tick{display:flex;align-items:center;gap:12px;min-height:44px;margin:12px 0 0;cursor:pointer;font-weight:400}.tick input{width:22px;height:22px;margin:0;accent-color:var(--btn);flex:none}
+.acts{display:flex;gap:10px;margin-top:20px}.acts .main{flex:1;min-height:48px;border-radius:24px}.err{color:var(--red);font-weight:500;margin:12px 0 0}
+#toast{position:fixed;inset:auto 20px 92px;max-width:500px;margin:auto;background:var(--ink);color:var(--bg);border-radius:12px;padding:4px 6px 4px 16px;display:flex;align-items:center;gap:10px;z-index:9;min-height:48px}#toast span{flex:1}#toast button{background:none;text-decoration:underline}
+</style>
+<script src="config.js"></script>
+</head>
+<body>
+<header><div class="art"></div><div class="wrap">
+  <div class="bar"><div id="lang" role="group" aria-label="Language / 言語"><button type="button" data-lang="en" lang="en">English</button><button type="button" data-lang="ja" lang="ja">日本語</button></div>
+  <button id="setBtn" type="button" data-t="settings"></button></div>
+  <div class="mon"><button id="prev" type="button" aria-label="‹">‹</button><h1 id="title">Kakeibo 家計簿</h1><button id="next" type="button" aria-label="›">›</button></div>
+  <div id="total"></div><p id="sub"></p><p id="status" role="status"></p></div></header>
+<nav role="tablist"><button role="tab" type="button" data-tab="spend"></button><button role="tab" type="button" data-tab="list"></button><button role="tab" type="button" data-tab="bal"></button><button role="tab" type="button" data-tab="bills"></button></nav>
+<main class="wrap" id="view"></main>
+<div class="fab" id="fab"><button class="main" id="add" type="button" data-t="add"></button></div>
+
+<dialog id="expDlg"><form id="expForm" novalidate>
+  <h2 id="expH"></h2>
+  <label for="amount" data-t="amount"></label><input id="amount" class="big-in" inputmode="numeric" autocomplete="off">
+  <fieldset><legend data-t="cat"></legend><div class="chips" id="cats"></div></fieldset>
+  <label for="what" data-t="what"></label><input id="what" maxlength="120" autocomplete="off">
+  <fieldset><legend data-t="who"></legend><div class="chips" id="payers"></div></fieldset>
+  <fieldset id="pmBox"><legend data-t="pm"></legend><div class="chips" id="pms"></div></fieldset>
+  <fieldset><legend data-t="for"></legend><div class="chips" id="fors"></div></fieldset>
+  <div id="pctBox"><label for="pct" data-t="how"></label><select id="pct"></select></div>
+  <fieldset><legend data-t="coQ"></legend><div class="chips" id="cots"></div></fieldset>
+  <div id="coBox"><label for="co" data-t="co"></label><div class="cash"><input id="co" inputmode="numeric" autocomplete="off"><button type="button" data-part="0.5">50%</button><button type="button" data-part="1">100%</button></div></div>
+  <label class="tick" id="repBox"><input type="checkbox" id="rep"><span data-t="rep"></span></label>
+  <label class="tick" id="varyBox"><input type="checkbox" id="vary"><span data-t="vary"></span></label>
+  <label for="date" id="dateL"></label><input id="date" type="date">
+  <p class="note" id="preview" role="status"></p><p class="err" id="expErr" role="alert"></p>
+  <div class="acts"><button type="button" id="expDel" data-t="del"></button><button type="button" data-close data-t="cancel"></button><button class="main" data-t="save"></button></div>
+</form></dialog>
+
+<dialog id="payDlg"><form id="payForm" novalidate><h2 data-t="payH"></h2>
+  <fieldset><legend data-t="from"></legend><div class="chips" id="payFrom"></div></fieldset>
+  <label for="payAmt" data-t="amount"></label><input id="payAmt" class="big-in" inputmode="numeric" autocomplete="off">
+  <label for="payDate" data-t="date"></label><input id="payDate" type="date"><p class="err" id="payErr" role="alert"></p>
+  <div class="acts"><button type="button" data-close data-t="cancel"></button><button class="main" data-t="save"></button></div></form></dialog>
+
+<dialog id="pmDlg"><form id="pmForm" novalidate><h2 data-t="pmH"></h2>
+  <label for="pmName" data-t="pmName"></label><input id="pmName" maxlength="30" autocomplete="off">
+  <fieldset><legend data-t="pmWho"></legend><div class="chips" id="pmWho"></div></fieldset>
+  <label for="pmClose" data-t="close"></label><select id="pmClose"></select><p class="err" id="pmErr" role="alert"></p>
+  <div class="acts"><button type="button" id="pmDel" data-t="del"></button><button type="button" data-close data-t="cancel"></button><button class="main" data-t="save"></button></div></form></dialog>
+
+<dialog id="mvDlg"><form id="mvForm" novalidate><h2 data-t="mvH"></h2><p class="note" data-t="mvN"></p>
+  <label for="mvAmt" data-t="amount"></label><input id="mvAmt" class="big-in" inputmode="numeric" autocomplete="off">
+  <div class="two"><div><label for="mvFrom" data-t="mvFrom"></label><select id="mvFrom"></select></div><div><label for="mvTo" data-t="mvTo"></label><select id="mvTo"></select></div></div>
+  <label for="mvDate" data-t="date"></label><input id="mvDate" type="date"><p class="err" id="mvErr" role="alert"></p>
+  <div class="acts"><button type="button" data-close data-t="cancel"></button><button class="main" data-t="save"></button></div></form></dialog>
+
+<dialog id="recDlg"><form id="recForm" novalidate>
+  <h2 id="recH"></h2><div class="mon2"><button type="button" id="rp" aria-label="‹">‹</button><b id="recP"></b><button type="button" id="rn" aria-label="›">›</button></div>
+  <label for="stmt" data-t="stmt"></label><input id="stmt" inputmode="numeric" autocomplete="off">
+  <div class="diff" role="status"><span id="recA"></span><b id="recD"></b></div>
+  <p class="note" data-t="recN"></p><div id="recL"></div>
+  <div class="acts"><button type="button" id="recAdd" data-t="missing"></button><button class="main" data-t="done"></button></div></form></dialog>
+
+<dialog id="setDlg"><form id="setForm" novalidate><h2 data-t="settings"></h2>
+  <div class="two"><div><label for="na" data-t="p1"></label><input id="na" maxlength="20" autocomplete="off"></div><div><label for="nb" data-t="p2"></label><input id="nb" maxlength="20" autocomplete="off"></div></div>
+  <label for="ratio" data-t="ratio"></label><select id="ratio"></select>
+  <div class="two"><div><label for="ca" id="caL"></label><input id="ca" maxlength="30" autocomplete="off"></div><div><label for="cb" id="cbL"></label><input id="cb" maxlength="30" autocomplete="off"></div></div>
+  <fieldset><legend data-t="me"></legend><div class="chips" id="mes"></div></fieldset>
+  <p class="err" id="setErr" role="alert"></p>
+  <div class="acts"><button type="button" id="out" data-t="out"></button><button type="button" data-close data-t="cancel"></button><button class="main" data-t="save"></button></div></form></dialog>
+<div id="toast" role="status" hidden><span></span><button type="button"></button></div>
+
+<script src="money.js?v=2"></script>
+<script type="module">
+const $=i=>document.getElementById(i),esc=s=>String(s??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+const CATS={food:['Groceries','食料品','#8fbf9f'],eat:['Eating out','外食','#e8c766'],home:['Rent and home','家賃・住まい','#7fb0c9'],util:['Utilities','光熱費','#d9b36a'],subs:['Phone and subscriptions','通信・サブスク','#aba4d1'],move:['Transport','交通','#6fa8a1'],pet:['Pets','ペット','#c7b795'],health:['Health','健康','#a8d5c5'],fun:['Fun and travel','娯楽・旅行','#8e9fd0'],shop:['Shopping','買い物','#b7c37a'],other:['Other','その他','#b4bab6']};
+const TX={
+en:{settings:'Settings',spend:'Spending',list:'Entries',bal:'Balance',bills:'Bills',add:'Add expense',amount:'How much',cat:'Category',what:'Note (optional)',who:'Who paid',for:'Who is it for',both:'Split it',only:n=>`${n} only`,how:'How to split it',coQ:'Is a company covering any of it?',coNo:'No',coDir:n=>`${n[0].toUpperCase()+n.slice(1)} paid it directly`,coCl:n=>`Claim it back from ${n}`,co:'Company’s part',company:'the company',compOf:n=>`${n}’s company`,cl2:v=>`${v} to claim`,claimR:(v,n)=>`${v} from ${n}`,claimH:(n,p)=>`${n} owes ${p}`,claimBtn:'See claims',claimT:'Company claims',claimN:'Tick a claim when the money reaches you.',claimDone:'Reimbursed',claimCopy:'Copy open claims',noClaim:'No open claims.',back:'Back',copied:'Copied',pm:'Paid with',pmNone:'Not set',pmH:'Payment method',pmName:'Name, such as Saison or Suica',pmWho:'Whose is it',close:'Statement closing day',eom:'End of the month',dayN:d=>`Day ${d}`,cards:'Check against statements',addPm:'Add a payment method',addMv:'Record a top-up',cardsN:'Add your cards, Suica, PayPal and cash. Then tick entries off against each statement.',left:n=>n?`${n} not ticked yet`:'All ticked',editPm:'Edit',mvH:'Record a top-up',mvN:'For moving money, such as charging Suica from a card or taking out cash. It isn’t counted as spending.',mvFrom:'From',mvTo:'To',topup:(a,b)=>`${a} → ${b}`,stmt:'Total on the statement',ticked:v=>`Ticked: ${v}`,match:'It matches',short:v=>`${v} on the statement still to find`,over:v=>`${v} ticked too much`,noStmt:'Enter the statement total to compare',recN:'Tick each entry you can see on the statement. Older unticked ones stay in the list.',recNone:'No entries for this statement.',missing:'Add a missing one',done:'Done',eMv:'Choose two different methods.',eUsed:'This method has entries, so it can’t be deleted.',rep:'Repeat every month',vary:'The amount changes each month',date:'Date',first:'First payment date',del:'Delete',cancel:'Cancel',save:'Save',
+newE:'New expense',editE:'Edit expense',newB:'New monthly bill',editB:'Edit monthly bill',payH:'Record a payment',from:'Who paid whom',p1:'First person',p2:'Second person',ratio:'Usual split',me:'This phone belongs to',out:'Sign out',
+all:'Both of us',last:v=>`${v} last month`,none:'Nothing last month',co2:v=>`${v} paid by a company`,emptyM:'Nothing recorded this month.',emptyB:'No monthly bills yet. Add rent, utilities or subscriptions and they enter themselves each month.',rent:'Add rent',rentW:'Rent',addB:'Add a bill',
+owes:(a,b)=>`${a} owes ${b}`,even:'You’re even',evenN:'Nobody owes anything.',rec:'Record a payment',hist:'Payments',paid:(a,b)=>`${a} paid ${b}`,by:n=>`${n} paid`,split:'Split',splitP:(a,b)=>`Split ${a}/${b}`,check:'Check the amount',day:d=>`Monthly, on day ${d}`,billN:'Changes apply from the next entry. Past entries stay as they are.',filter:c=>`Showing ${c}`,clear:'Show all',
+owe:(a,v,b)=>`${a} will owe ${b} ${v}.`,nooweP:'Counts as spending. Nobody owes anything.',
+start:'Set up',sample:'Try it with sample data',sampleOn:'Sample data, on this phone only',local:'Saved on this phone only.',signin:'Sign in with Google',denied:'This Google account isn’t allowed. Sign out and use the other one, or check the addresses in the Firestore rules.',pending:'Waiting for a connection. Changes are kept on this phone.',conn:'Connecting…',fail:'Could not connect. Check your signal and reload.',synced:'',
+undo:'Undo',deleted:'Deleted',saved:'Saved',eSave:'Could not save. Check the connection and the Firestore rules.',eAmt:'Enter an amount above zero.',eCat:'Choose a category.',eWho:'Choose who paid.',eCo:'The company’s part must be more than zero and no more than the full amount.',eName:'Enter two different names.',eMe:'Choose whose phone this is.',eSign:'Sign-in didn’t finish. Open this page in Chrome or Safari, not inside LINE.',csv:'Download everything as CSV'},
+ja:{settings:'設定',spend:'支出',list:'明細',bal:'精算',bills:'毎月',add:'支出を追加',amount:'金額',cat:'カテゴリ',what:'メモ（任意）',who:'支払った人',for:'誰の支出？',both:'割り勘',only:n=>`${n}だけ`,how:'割り勘の割合',coQ:'会社の負担はありますか？',coNo:'なし',coDir:n=>`${n}が直接支払い`,coCl:n=>`${n}に請求する`,co:'会社の負担額',company:'会社',compOf:n=>`${n}の会社`,cl2:v=>`会社に請求 ${v}`,claimR:(v,n)=>`${n}に請求 ${v}`,claimH:(n,p)=>`${n} → ${p}`,claimBtn:'請求の一覧',claimT:'会社への請求',claimN:'入金されたらチェックしてください。',claimDone:'入金済み',claimCopy:'未入金の請求をコピー',noClaim:'未入金の請求はありません。',back:'戻る',copied:'コピーしました',pm:'支払い方法',pmNone:'未設定',pmH:'支払い方法',pmName:'名前（例：セゾン、Suica）',pmWho:'誰のもの？',close:'締め日',eom:'月末',dayN:d=>`${d}日`,cards:'明細書と照合',addPm:'支払い方法を追加',addMv:'チャージを記録',cardsN:'カード、Suica、PayPal、現金を追加すると、明細書と照合できます。',left:n=>n?`未確認 ${n}件`:'すべて確認済み',editPm:'編集',mvH:'チャージを記録',mvN:'カードからSuicaへのチャージや現金の引き出しなど。支出には含まれません。',mvFrom:'出金元',mvTo:'入金先',topup:(a,b)=>`${a} → ${b}`,stmt:'明細書の合計',ticked:v=>`確認済み：${v}`,match:'一致しました',short:v=>`あと ${v} 見つかっていません`,over:v=>`${v} 多く確認しています`,noStmt:'明細書の合計を入力すると比較できます',recN:'明細書にある支払いにチェックしてください。以前の未確認分も表示されます。',recNone:'この期間の記録はありません。',missing:'もれを追加',done:'完了',eMv:'異なる支払い方法を2つ選んでください。',eUsed:'記録があるため削除できません。',rep:'毎月くり返す',vary:'毎月金額が変わる',date:'日付',first:'最初の支払日',del:'削除',cancel:'キャンセル',save:'保存',
+newE:'支出を追加',editE:'支出を編集',newB:'毎月の支払いを追加',editB:'毎月の支払いを編集',payH:'返済を記録',from:'誰から誰へ',p1:'1人目',p2:'2人目',ratio:'いつもの割合',me:'この端末を使う人',out:'ログアウト',
+all:'ふたり合計',last:v=>`先月 ${v}`,none:'先月はなし',co2:v=>`ほかに会社負担 ${v}`,emptyM:'この月の記録はありません。',emptyB:'毎月の支払いはまだありません。家賃、光熱費、サブスクを追加すると、毎月自動で記録されます。',rent:'家賃を追加',rentW:'家賃',addB:'毎月の支払いを追加',
+owes:(a,b)=>`${a} → ${b}`,even:'精算済み',evenN:'返済の必要はありません。',rec:'返済を記録',hist:'返済の記録',paid:(a,b)=>`${a} → ${b}`,by:n=>`${n}が支払い`,split:'割り勘',splitP:(a,b)=>`割り勘 ${a}/${b}`,check:'金額を確認',day:d=>`毎月${d}日`,billN:'変更は次回の記録から反映されます。過去の記録は変わりません。',filter:c=>`${c}のみ表示`,clear:'すべて表示',
+owe:(a,v,b)=>`${a}が${b}に返す金額：${v}`,nooweP:'支出として記録されます。返済はありません。',
+start:'はじめる',sample:'サンプルで試す',sampleOn:'サンプルデータ（この端末のみ）',local:'この端末だけに保存されています。',signin:'Googleでログイン',denied:'このGoogleアカウントは許可されていません。別のアカウントを使うか、Firestoreのルールにあるアドレスを確認してください。',pending:'接続待ちです。変更はこの端末に保存されています。',conn:'接続中…',fail:'接続できません。電波を確認して再読み込みしてください。',synced:'',
+undo:'元に戻す',deleted:'削除しました',saved:'保存しました',eSave:'保存できませんでした。接続とFirestoreのルールを確認してください。',eAmt:'金額を入力してください。',eCat:'カテゴリを選んでください。',eWho:'支払った人を選んでください。',eCo:'会社の負担額は0より大きく、金額以下にしてください。',eName:'異なる名前を2つ入力してください。',eMe:'この端末を使う人を選んでください。',eSign:'ログインが完了しませんでした。LINE内ではなく、ChromeかSafariで開いてください。',csv:'すべてCSVでダウンロード'}};
+const K='kakeibo:',ls={get(k){try{return localStorage.getItem(K+k)}catch{return null}},set(k,v){try{localStorage.setItem(K+k,v)}catch{}}};
+let lang=ls.get('lang')||((navigator.language||'').startsWith('ja')?'ja':'en'),me=ls.get('me')||'',tab='spend',scope='all',filter='';
+let set=null,raw=[],bills=[],state='conn',store=null,edit=null,mode='entry';
+const T=k=>TX[lang][k],cn=c=>(CATS[c]||CATS.other)[lang==='ja'?1:0],cc=c=>(CATS[c]||CATS.other)[2],N=p=>p==='a'?set.a:set.b,oth=p=>p==='a'?'b':'a';
+const today=()=>{const d=new Date();return[d.getFullYear(),d.getMonth()+1,d.getDate()].map(n=>String(n).padStart(2,'0')).join('-')};
+let ym=today().slice(0,7);
+const yen=v=>(v<0?'−':'')+'¥'+Math.abs(v).toLocaleString('en-US'),num=s=>{const n=Math.round(Number(String(s).normalize('NFKC').replace(/[,\s¥円]/g,'')));return Number.isFinite(n)?n:0};
+const rid=()=>[...crypto.getRandomValues(new Uint8Array(12))].map(b=>'abcdefghijkmnpqrstuvwxyz23456789'[b%32]).join('');
+const live=()=>raw.filter(e=>e.type==='spend'||e.type==='pay');
+const PM=()=>set.methods||[],pmN=i=>PM().find(m=>m.id===i)?.name||'',comp=p=>set['c'+p]||T('company'),open=()=>live().filter(e=>Money.claim(e)&&!e.paid);
+const cfg=window.FIREBASE_CONFIG;
+
+/* ---------- storage ---------- */
+function localStore(){
+  const save=()=>{ls.set('data',JSON.stringify({set,raw,bills}));render()};
+  const col=k=>k==='entries'?raw:bills,put=(k,l)=>{if(k==='entries')raw=l;else bills=l};
+  return{open(){try{({set,raw,bills}=JSON.parse(ls.get('data'))||{set:null,raw:[],bills:[]})}catch{}state=set?.sample?'sampleOn':'local';autoBills();render()},
+    settings(s){set=s;state=s.sample?'sampleOn':'local';save()},put(k,e){put(k,[...col(k).filter(x=>x.id!==e.id),e]);save()},del(k,i){put(k,col(k).filter(x=>x.id!==i));save()}};
+}
+async function cloudStore(){
+  const b='https://www.gstatic.com/firebasejs/13.5.1/';
+  const[{initializeApp},A,F]=await Promise.all(['app','auth','firestore'].map(m=>import(b+`firebase-${m}.js`)));
+  const app=initializeApp(cfg,'kakeibo');   // its own name keeps it apart from Warikan, which shares this web address
+  const auth=A.getAuth(app),db=F.initializeFirestore(app,{localCache:F.persistentLocalCache({tabManager:F.persistentMultipleTabManager()})},cfg.databaseId||'(default)');
+  const root=()=>F.doc(db,'home','main'),c=k=>F.collection(db,'home','main',k),w=p=>p.catch(e=>{console.error(e);toast(T('eSave'))});
+  let off=[];
+  const stop=()=>{off.forEach(f=>f());off=[];set=null;raw=[];bills=[]};
+  const listen=()=>{
+    stop();state='conn';render();const o={includeMetadataChanges:true},pend={},ok={};
+    const bad=e=>{console.error(e);stop();state=e.code==='permission-denied'?'denied':'fail';render()};
+    const mark=(k,m)=>{pend[k]=m.fromCache||m.hasPendingWrites;ok[k]=!m.fromCache;state=pend.s||pend.e||pend.b?'pending':'synced';if(ok.s&&ok.e&&ok.b)autoBills()};
+    off=[F.onSnapshot(root(),o,s=>{if(!s.exists()&&s.metadata.fromCache)return;set=s.exists()?s.data():null;mark('s',s.metadata);render()},bad),
+      F.onSnapshot(c('entries'),o,s=>{raw=s.docs.map(d=>d.data());mark('e',s.metadata);render()},bad),
+      F.onSnapshot(c('bills'),o,s=>{bills=s.docs.map(d=>d.data());mark('b',s.metadata);render()},bad)]};
+  A.onAuthStateChanged(auth,u=>{if(u)listen();else{stop();state='signin';render()}});
+  return{open(){},settings(s){w(F.setDoc(root(),s))},put(k,e){w(F.setDoc(F.doc(c(k),e.id),e))},del(k,i){w(F.deleteDoc(F.doc(c(k),i)))},
+    signIn(){const p=new A.GoogleAuthProvider();p.setCustomParameters({prompt:'select_account'});A.signInWithPopup(auth,p).catch(e=>{console.error(e);toast(T('eSign')+` (${e.code||''})`)})},signOut(){A.signOut(auth)}};
+}
+function autoBills(){if(set)Money.due(bills,raw,today()).forEach(e=>{if(store)store.put('entries',{...e,at:Date.now()})})}
+
+/* ---------- screens ---------- */
+const mName=m=>{const[y,n]=m.split('-');return new Date(y,n-1,1).toLocaleDateString(lang==='ja'?'ja-JP':'en-GB',{month:'long',year:'numeric'})};
+const btn=(a,k,c='')=>`<button type="button" class="${c}" data-a="${a}">${T(k)}</button>`;
+function render(){
+  document.documentElement.lang=lang;document.querySelectorAll('[data-t]').forEach(e=>e.textContent=T(e.dataset.t));
+  document.querySelectorAll('[data-lang]').forEach(b=>b.ariaPressed=b.dataset.lang===lang);
+  document.querySelectorAll('[data-tab]').forEach(b=>{b.textContent=T(b.dataset.tab);b.ariaSelected=b.dataset.tab===tab});
+  const on=!!set;$('setBtn').hidden=$('fab').hidden=document.querySelector('nav').hidden=$('total').hidden=$('sub').hidden=!on;$('prev').hidden=$('next').hidden=!on;
+  $('title').textContent=on?mName(ym):'Kakeibo 家計簿';$('status').textContent=state==='signin'?'':T(state);$('out').hidden=!cfg;
+  if(!on){$('view').innerHTML=state==='conn'||state==='pending'||state==='fail'?'':`<div class="start">${state==='signin'?btn('signin','signin','main'):state==='denied'?btn('signout','out','main'):btn('start','start','main')+(cfg?'':btn('sample','sample'))}</div>`;return}
+  $('next').disabled=ym>=today().slice(0,7);
+  const m=Money.month(live(),ym,scope);$('total').textContent=yen(m.total);
+  $('sub').textContent=(scope==='all'?T('all'):N(scope))+(m.co?' · '+T('co2')(yen(m.co)):'')+(m.cl?' · '+T('cl2')(yen(m.cl)):'');
+  $('view').innerHTML={spend:vSpend,list:vList,bal:claims?vClaims:vBal,bills:vBills}[tab](m);
+}
+function vSpend(m){
+  const p=Money.month(live(),Money.addMonth(ym,-1),scope),ks=Object.keys({...m.cats,...p.cats}).filter(k=>m.cats[k]||p.cats[k]).sort((a,b)=>(m.cats[b]||0)-(m.cats[a]||0)||(p.cats[b]||0)-(p.cats[a]||0)),max=Math.max(1,...Object.values(m.cats));
+  return`<div class="chips" style="margin:18px 0 8px">${['all','a','b'].map(s=>`<label><input type="radio" name="scope" value="${s}"${s===scope?' checked':''}><span>${s==='all'?T('all'):esc(N(s))}</span></label>`).join('')}</div>`+
+  (ks.map(k=>{const v=m.cats[k]||0;return`<button type="button" class="cat" data-a="cat" data-k="${esc(k)}"><span class="h"><span>${esc(cn(k))}</span><span class="amt">${yen(v)}</span></span><span class="t"><i style="width:${v/max*100}%;background:${cc(k)}"></i></span><small>${p.cats[k]?T('last')(yen(p.cats[k])):T('none')}</small></button>`}).join('')||`<p class="empty">${T('emptyM')}</p>`);
+}
+const forTxt=e=>e.for==='both'?(e.pct===50?T('split'):T('splitP')(e.pct,100-e.pct)):T('only')(N(e.for));
+const row=(e,a)=>`<button type="button" class="row" data-a="${a}" data-id="${esc(e.id)}"><i class="dot" style="background:${e.type==='pay'?'var(--soft)':cc(e.cat)}"></i><span><b>${esc(e.type==='pay'?T('paid')(N(e.payer),N(oth(e.payer))):e.what||cn(e.cat))}</b><small>${e.type==='pay'?'':esc((e.what?cn(e.cat)+' · ':'')+T('by')(N(e.payer))+(e.pm?' · '+pmN(e.pm):'')+' · '+forTxt(e))}</small>${e.co?`<small>${esc(e.coT==='claim'?T('claimR')(yen(e.co),comp(e.payer))+(e.paid?' · '+T('claimDone'):''):T('co2')(yen(e.co)))}</small>`:''}${e.check?`<small class="warn">${T('check')}</small>`:''}${a==='bill'?`<small>${T('day')(+e.start.slice(8))}</small>`:''}</span><span class="amt">${yen(e.type==='pay'?e.amount:Money.house(e))}</span></button>`;
+function vList(){
+  const l=live().filter(e=>e.date.slice(0,7)===ym&&(!filter||e.cat===filter)).sort((a,b)=>b.date.localeCompare(a.date)||b.at-a.at);let d='';
+  return(filter?`<p style="margin:18px 0 0">${esc(T('filter')(cn(filter)))} ${btn('clear','clear')}</p>`:'')+(l.map(e=>{let h='';if(e.date!==d){d=e.date;const[y,m,n]=d.split('-');h=`<p class="day">${esc(new Date(y,m-1,n).toLocaleDateString(lang==='ja'?'ja-JP':'en-GB',{weekday:'short',day:'numeric',month:'short'}))}</p>`}return h+row(e,'edit')}).join('')||`<p class="empty">${T('emptyM')}</p>`);
+}
+function vBal(){
+  const n=Money.balance(live()),d=n<0?'a':'b',ps=live().filter(e=>e.type==='pay').sort((a,b)=>b.date.localeCompare(a.date)||b.at-a.at);
+  return`<div class="owe">${n?`<p>${esc(T('owes')(N(d),N(oth(d))))}</p><p class="big">${yen(Math.abs(n))}</p>`:`<p class="big">${T('even')}</p><p>${T('evenN')}</p>`}${btn('pay','rec','main')}</div>`+claimCard()+cardList()+(ps.length?`<h2>${T('hist')}</h2>`+ps.slice(0,30).map(e=>row(e,'edit').replace('<small></small>',`<small>${esc(e.date)}</small>`)).join(''):'')+`<p style="margin-top:24px">${btn('csv','csv')}</p>`;
+}
+let claims=false;
+function claimCard(){return['a','b'].map(p=>{const v=open().filter(e=>e.payer===p).reduce((s,e)=>s+e.co,0);return v?`<div class="owe"><p>${esc(T('claimH')(comp(p),N(p)))}</p><p class="big">${yen(v)}</p>${btn('claims','claimBtn')}</div>`:''}).join('')}
+function vClaims(){const l=live().filter(e=>Money.claim(e)&&(!e.paid||e.date.slice(0,7)>=Money.addMonth(ym,-1))).sort((a,b)=>!!a.paid-!!b.paid||b.date.localeCompare(a.date));
+  return`<p style="margin:18px 0 0">${btn('back','back')}</p><h2>${T('claimT')}</h2><p class="note">${T('claimN')}</p>`+(l.map(e=>`<label class="ln"><input type="checkbox" data-claim="${esc(e.id)}"${e.paid?' checked':''}><span><b>${esc(e.what||cn(e.cat))}</b><small>${esc(e.date+' · '+T('claimR')(yen(e.co)+' / '+yen(e.amount),comp(e.payer)))}</small></span><span class="amt">${yen(e.co)}</span></label>`).join('')||`<p class="empty">${T('noClaim')}</p>`)+(open().length?`<p style="margin-top:16px">${btn('copyclaims','claimCopy')}</p>`:'')}
+const unticked=m=>Money.lines(raw,m.id).filter(l=>!l.e[l.k]&&Money.period(l.e.date,m.close)<=Money.period(today(),m.close)).length;
+function cardList(){return`<h2>${T('cards')}</h2>`+(PM().length?PM().map(m=>`<div class="pmr"><button type="button" class="row" data-a="rec" data-id="${esc(m.id)}"><i class="dot" style="background:${m.who==='a'?'#8fbf9f':'#7fb0c9'}"></i><span><b>${esc(m.name)}</b><small>${esc(N(m.who))} · ${T('left')(unticked(m))}</small></span><span class="amt">›</span></button><button type="button" data-a="pmedit" data-id="${esc(m.id)}">${T('editPm')}</button></div>`).join(''):`<p class="note">${T('cardsN')}</p>`)+`<div class="chips" style="margin-top:12px">${btn('pmadd','addPm')}${PM().length>1?btn('move','addMv'):''}</div>`}
+function vBills(){const l=[...bills].sort((a,b)=>a.start.slice(8).localeCompare(b.start.slice(8)));
+  return l.map(b=>row({...b,type:'spend'},'bill')).join('')+(l.length?`<p class="note" style="margin-top:14px">${T('billN')}</p>`:`<p class="empty">${T('emptyB')}</p>`)+`<div class="chips" style="margin-top:14px">${btn('addbill','addB')}${bills.some(b=>b.cat==='home')?'':btn('rent','rent')}</div>`}
+let tt;function toast(m,undo){clearTimeout(tt);const b=$('toast');b.hidden=false;b.firstElementChild.textContent=m;const u=b.lastElementChild;u.hidden=!undo;u.textContent=T('undo');u.onclick=()=>{undo();b.hidden=true};tt=setTimeout(()=>b.hidden=true,undo?8000:5000)}
+
+/* ---------- expense and bill form ---------- */
+const radio=(n,list,v)=>list.map(([k,t,c])=>`<label><input type="radio" name="${n}" value="${k}"${k===v?' checked':''}><span>${c?`<i class="dot" style="background:${c}"></i>`:''}${esc(t)}</span></label>`).join(''),val=n=>document.querySelector(`[name=${n}]:checked`)?.value||'';
+const pctOpts=(v,a,b)=>[...new Set([10,20,25,30,40,50,60,70,75,80,90,v])].sort((x,y)=>x-y).map(p=>`<option value="${p}"${p===v?' selected':''}>${esc(a)} ${p}% / ${esc(b)} ${100-p}%</option>`).join('');
+let forTouched=false;
+function openExp(e,m='entry',pre={}){
+  edit=e||null;mode=m;const d={...pre,...e};forTouched=!!(e||pre.for);$('expForm').reset();$('expErr').textContent='';
+  $('expH').textContent=T((e?'edit':'new')+(m==='bill'?'B':'E'));$('expDel').hidden=!e;$('amount').value=d.amount||'';$('what').value=d.what||'';
+  $('cats').innerHTML=radio('cat',Object.keys(CATS).map(k=>[k,cn(k),cc(k)]),d.cat);
+  $('payers').innerHTML=radio('payer',['a','b'].map(p=>[p,N(p)]),d.payer||me);$('fors').innerHTML=radio('for',[['both',T('both')],['a',T('only')(N('a'))],['b',T('only')(N('b'))]],d.for||'both');
+  $('pct').innerHTML=pctOpts(d.pct??set.ratio,N('a'),N('b'));cots(d.co?d.coT||'direct':'no',d.payer||me);pms(d.payer||me,d.pm??ls.get('pm:'+(d.payer||me))??'');$('co').value=d.co||'';
+  $('rep').checked=m==='bill';$('repBox').hidden=!!e||m==='bill';$('vary').checked=!!d.vary;$('date').value=(m==='bill'?d.start:d.date)||(ym===today().slice(0,7)?today():ym+'-01');
+  sync();$('expDlg').showModal();if(!e)$('amount').focus();
+}
+const cots=(v,p)=>{$('cots').innerHTML=radio('cot',[['no',T('coNo')],['claim',T('coCl')(p?comp(p):T('company'))],['direct',T('coDir')(p?comp(p):T('company'))]],v)};
+const pms=(p,v)=>{const l=PM().filter(m=>m.who===p);$('pmBox').hidden=!l.length;$('pms').innerHTML=radio('pm',[['',T('pmNone')],...l.map(m=>[m.id,m.name])],l.some(m=>m.id===v)?v:'')};
+function readExp(){const f=val('for'),t=val('cot');return{amount:num($('amount').value),co:t==='no'?0:num($('co').value),coT:t==='no'?'':t,pm:val('pm'),cat:val('cat'),what:$('what').value.trim(),payer:val('payer'),for:f,pct:f==='both'?+$('pct').value:50}}
+function sync(){
+  const e=readExp(),bill=$('rep').checked;$('pctBox').hidden=e.for!=='both';$('coBox').hidden=!e.coT;$('varyBox').hidden=!bill;$('dateL').textContent=T(bill?'first':'date');
+  const ok=e.amount>0&&e.payer&&e.co<=e.amount,o=ok&&oth(e.payer),v=ok?Money.share(e)[o]:0;$('preview').textContent=ok?v?T('owe')(N(o),yen(v),N(e.payer)):T('nooweP'):''}
+$('coBox').addEventListener('click',ev=>{const b=ev.target.closest('[data-part]');if(b){$('co').value=Math.round(num($('amount').value)*b.dataset.part)||'';sync()}});
+$('expForm').addEventListener('input',ev=>{
+  if(ev.target.name==='payer'){const p=ev.target.value;pms(p,ls.get('pm:'+p)||'');cots(val('cot'),p)}
+  if(ev.target.name==='for')forTouched=true;
+  if(ev.target.name==='cat'&&!forTouched){ // same choice as last time for this category
+    const l=live().filter(e=>e.type==='spend'&&e.cat===ev.target.value).sort((a,b)=>b.at-a.at)[0];if(l){document.querySelector(`[name=for][value=${l.for}]`).checked=true;if(l.for==='both'){$('pct').innerHTML=pctOpts(l.pct,N('a'),N('b'))}}}
+  sync()});
+$('expForm').addEventListener('submit',ev=>{ev.preventDefault();const e=readExp(),date=$('date').value||today();
+  const m=!(e.amount>0)?'eAmt':!e.cat?'eCat':!e.payer?'eWho':e.coT&&!(e.co>0&&e.co<=e.amount)?'eCo':'';if(m){$('expErr').textContent=T(m);return}
+  if(e.pm)ls.set('pm:'+e.payer,e.pm);
+  if($('rep').checked){store.put('bills',{...e,id:edit?.id||rid(),start:date,vary:$('vary').checked});autoBills();tab='bills'}
+  else store.put('entries',{...e,id:edit?.id||rid(),type:'spend',date,at:edit?.at||Date.now(),...(edit?.bill?{bill:edit.bill}:{}),...(edit?.paid&&e.coT==='claim'?{paid:true}:{}),...(edit?.rec&&edit.pm===e.pm?{rec:edit.rec}:{})});
+  $('expDlg').close();render();if($('recDlg').open)recDraw();toast(T('saved'))});
+function drop(e,k){
+  // A deleted monthly entry leaves a marker behind, so it isn't added again.
+  if(k==='entries'&&e.bill)store.put(k,{id:e.id,type:'skip',date:e.date,at:e.at});else store.del(k,e.id);toast(T('deleted'),()=>store.put(k,e))}
+$('expDel').onclick=()=>{drop(edit,mode==='bill'?'bills':'entries');$('expDlg').close()};
+
+/* ---------- payment and settings ---------- */
+function openPay(){const n=Money.balance(live()),d=n<0?'a':n>0?'b':me||'a';$('payErr').textContent='';$('payFrom').innerHTML=radio('pf',['a','b'].map(p=>[p,T('paid')(N(p),N(oth(p)))]),d);$('payAmt').value=n?Math.abs(n):'';$('payDate').value=today();$('payDlg').showModal()}
+$('payForm').addEventListener('submit',ev=>{ev.preventDefault();const a=num($('payAmt').value);if(!(a>0)){$('payErr').textContent=T('eAmt');return}store.put('entries',{id:rid(),type:'pay',amount:a,payer:val('pf'),date:$('payDate').value||today(),at:Date.now()});$('payDlg').close();toast(T('saved'))});
+/* ---------- payment methods and statements ---------- */
+let pmE=null,rm=null,rper='';
+function openPm(m){pmE=m||null;$('pmErr').textContent='';$('pmName').value=m?.name||'';$('pmWho').innerHTML=radio('pw',['a','b'].map(p=>[p,N(p)]),m?.who||me||'a');$('pmClose').innerHTML=[31,5,10,15,20,25].map(d=>`<option value="${d}"${d===(m?.close??31)?' selected':''}>${d===31?T('eom'):T('dayN')(d)}</option>`).join('');$('pmDel').hidden=!m;$('pmDlg').showModal()}
+$('pmForm').addEventListener('submit',ev=>{ev.preventDefault();const name=$('pmName').value.trim();if(!name){$('pmErr').textContent=T('pmName');return}
+  const m={id:pmE?.id||rid(),name,who:val('pw'),close:+$('pmClose').value};store.settings({...set,methods:pmE?PM().map(x=>x.id===m.id?m:x):[...PM(),m]});$('pmDlg').close()});
+$('pmDel').onclick=()=>{const i=pmE.id;if(raw.some(e=>e.pm===i||e.to===i)||bills.some(b=>b.pm===i)){$('pmErr').textContent=T('eUsed');return}store.settings({...set,methods:PM().filter(m=>m.id!==i)});$('pmDlg').close()};
+function openMv(){const o=PM().map(m=>`<option value="${esc(m.id)}">${esc(m.name)} (${esc(N(m.who))})</option>`).join('');$('mvErr').textContent='';$('mvAmt').value='';$('mvFrom').innerHTML=$('mvTo').innerHTML=o;$('mvTo').selectedIndex=1;$('mvDate').value=today();$('mvDlg').showModal()}
+$('mvForm').addEventListener('submit',ev=>{ev.preventDefault();const amount=num($('mvAmt').value),pm=$('mvFrom').value,to=$('mvTo').value;const m=!(amount>0)?'eAmt':pm===to?'eMv':'';if(m){$('mvErr').textContent=T(m);return}
+  store.put('entries',{id:rid(),type:'move',amount,pm,to,date:$('mvDate').value||today(),at:Date.now()});$('mvDlg').close();toast(T('saved'))});
+const stId=()=>'st_'+rm.id+'_'+rper;
+function openRec(m){rm=m;rper=Money.period(today(),m.close);if(m.close<31||today().slice(8)<'15')rper=Money.addMonth(rper,-1);$('recDlg').showModal();recDraw()}
+function recDraw(){
+  $('recH').textContent=rm.name;const[y,mo]=rper.split('-').map(Number),end=rm.close===31?new Date(y,mo,0):new Date(y,mo-1,rm.close),st=rm.close===31?new Date(y,mo-1,1):new Date(y,mo-2,rm.close+1),f=d=>d.toLocaleDateString(lang==='ja'?'ja-JP':'en-GB',{day:'numeric',month:'short',year:'numeric'});
+  $('recP').textContent=f(st)+' – '+f(end);const s=raw.find(e=>e.id===stId());$('stmt').value=s?s.amount:'';
+  const l=Money.lines(raw,rm.id).filter(x=>x.e[x.k]?x.e[x.k]===rper:Money.period(x.e.date,rm.close)<=rper).sort((a,b)=>a.e.date.localeCompare(b.e.date));
+  $('recL').innerHTML=l.map(x=>`<label class="ln"><input type="checkbox" data-rec="${esc(x.e.id)}" data-k="${x.k}"${x.e[x.k]?' checked':''}><span><b>${esc(x.e.type==='move'?T('topup')(pmN(x.e.pm),pmN(x.e.to)):x.e.what||cn(x.e.cat))}</b><small>${esc(x.e.date)}</small></span><span class="amt">${yen(x.v)}</span></label>`).join('')||`<p class="empty">${T('recNone')}</p>`;recSum()}
+function recSum(){const t=Money.lines(raw,rm.id).filter(x=>x.e[x.k]===rper).reduce((s,x)=>s+x.v,0),has=$('stmt').value.trim()!=='',d=num($('stmt').value)-t;$('recA').textContent=T('ticked')(yen(t));$('recD').textContent=!has?T('noStmt'):d===0?T('match'):d>0?T('short')(yen(d)):T('over')(yen(-d));$('recD').className=!has?'':d===0?'ok':'bad'}
+$('recL').addEventListener('change',ev=>{const c=ev.target,e=raw.find(x=>x.id===c.dataset.rec);if(!e)return;store.put('entries',{...e,[c.dataset.k]:c.checked?rper:''});recSum();setTimeout(recSum,50)});
+$('stmt').addEventListener('input',recSum);
+$('stmt').addEventListener('change',()=>{if($('stmt').value.trim()==='')store.del('entries',stId());else store.put('entries',{id:stId(),type:'stmt',amount:num($('stmt').value),date:rper+'-01',at:Date.now()})});
+$('rp').onclick=()=>{rper=Money.addMonth(rper,-1);recDraw()};$('rn').onclick=()=>{rper=Money.addMonth(rper,1);recDraw()};
+$('recAdd').onclick=()=>openExp(null,'entry',{payer:rm.who,pm:rm.id});
+$('recForm').addEventListener('submit',ev=>{ev.preventDefault();$('recDlg').close();render()});
+function mes(){const a=$('na').value.trim()||T('p1'),b=$('nb').value.trim()||T('p2'),v=val('me')||me;$('mes').innerHTML=radio('me',[['a',a],['b',b]],v);$('caL').textContent=T('compOf')(a);$('cbL').textContent=T('compOf')(b);const r=+$('ratio').value||set?.ratio||50;$('ratio').innerHTML=pctOpts(r,a,b)}
+function openSet(){$('setErr').textContent='';$('na').value=set?.a||'';$('nb').value=set?.b||'';$('ca').value=set?.ca||'';$('cb').value=set?.cb||'';$('ratio').innerHTML='';$('mes').innerHTML='';mes();$('setDlg').showModal()}
+$('na').oninput=$('nb').oninput=mes;
+$('setForm').addEventListener('submit',ev=>{ev.preventDefault();const a=$('na').value.trim(),b=$('nb').value.trim(),w=val('me');const m=!a||!b||a===b?'eName':!w?'eMe':'';if(m){$('setErr').textContent=T(m);return}
+  me=w;ls.set('me',w);store.settings({...(set||{}),a,b,ca:$('ca').value.trim(),cb:$('cb').value.trim(),ratio:+$('ratio').value});$('setDlg').close()});
+$('out').onclick=()=>{$('setDlg').close();store.signOut?.()};
+function sample(){
+  const M=today().slice(0,7),P=Money.addMonth(M,-1),D=(m,d)=>{const x=m+'-'+String(d).padStart(2,'0');return x>today()?today():x};let i=0;
+  const s=(m,d,amount,cat,what,payer,f='both',co=0)=>({id:'s'+i++,type:'spend',amount,co,cat,what,payer,for:f,pct:50,date:D(m,d),at:i,coT:co?'direct':'',pm:payer==='a'?'m1':'m3'});
+  raw=[s(P,1,180000,'home','Rent','b','a',90000),s(P,3,14200,'food','Supermarket','a'),s(P,8,9800,'eat','Izakaya','b'),s(P,12,11300,'util','Electricity','a'),s(P,15,6200,'pet','Dog food','a'),s(P,20,21800,'food','Costco','b'),s(P,22,7400,'move','Commuter pass','b','b'),{id:'sp',type:'pay',amount:90000,payer:'a',date:D(P,28),at:50},
+    s(M,1,180000,'home','Rent','b','a',90000),s(M,2,12600,'food','Supermarket','a'),s(M,5,18400,'eat','Birthday dinner','b'),s(M,6,8900,'subs','Gym membership','a','a'),s(M,9,13900,'util','Electricity','a'),s(M,11,8800,'pet','Vet check-up','a'),s(M,14,16100,'food','Weekly shop','b'),s(M,18,5200,'fun','Cinema','a'),s(M,21,4300,'move','Taxi','b'),{...s(M,16,6400,'move','Petrol','a','a',3200),coT:'claim'},{...s(M,19,9800,'subs','Work subscription','a','a',9800),coT:'claim'},{id:'mv',type:'move',amount:5000,pm:'m1',to:'m2',date:D(M,10),at:60}];
+  bills=[];me='a';ls.set('me','a');store.settings({a:'Aki',b:'Ren',ca:'Aki Consulting',cb:'',methods:[{id:'m1',name:'Visa',who:'a',close:31},{id:'m2',name:'Suica',who:'a',close:31},{id:'m3',name:'Mastercard',who:'b',close:15}],ratio:50,sample:true})}
+function csv(){const q=v=>{v=String(v??'');if(/^[=+\-@\t]/.test(v)&&isNaN(v))v="'"+v;return'"'+v.replace(/"/g,'""')+'"'},r=[[T('date'),T('cat'),T('what'),T('who'),T('for'),T('amount'),T('co'),T('claimT'),T('pm'),N('a'),N('b')]];
+  live().sort((a,b)=>a.date.localeCompare(b.date)).forEach(e=>{const p=e.type==='pay',s=p?{a:'',b:''}:Money.share(e);r.push([e.date,p?T('hist'):cn(e.cat),e.what||'',N(e.payer),p?N(oth(e.payer)):forTxt(e),e.amount,e.co||0,e.coT==='claim'?(e.paid?T('claimDone'):T('coCl')(comp(e.payer))):'',pmN(e.pm),s.a,s.b])});
+  const a=document.createElement('a');a.href=URL.createObjectURL(new Blob(['\ufeff'+r.map(x=>x.map(q).join(',')).join('\r\n')],{type:'text/csv'}));a.download='kakeibo-'+today()+'.csv';a.click()}
+
+/* ---------- buttons ---------- */
+$('view').addEventListener('click',ev=>{const b=ev.target.closest('[data-a]');if(!b)return;const id=b.dataset.id;({
+  start:openSet,sample,signin:()=>store.signIn(),signout:()=>store.signOut(),pay:openPay,csv,clear(){filter='';render()},cat(){filter=b.dataset.k;tab='list';render();scrollTo(0,0)},
+  edit(){const e=raw.find(x=>x.id===id);if(e?.type==='pay')drop(e,'entries');else if(e)openExp(e)},bill(){const e=bills.find(x=>x.id===id);if(e)openExp(e,'bill')},
+  claims(){claims=true;render();scrollTo(0,0)},back(){claims=false;render()},pmadd:()=>openPm(),pmedit:()=>openPm(PM().find(m=>m.id===id)),rec:()=>openRec(PM().find(m=>m.id===id)),move:openMv,
+  copyclaims(){const l=open().sort((x,y)=>x.date.localeCompare(y.date));navigator.clipboard.writeText([...l.map(e=>[e.date,e.what||cn(e.cat),yen(e.co)+' / '+yen(e.amount),comp(e.payer),pmN(e.pm)].filter(Boolean).join('\t')),T('amount')+': '+yen(l.reduce((s,e)=>s+e.co,0))].join('\n')).then(()=>toast(T('copied')),()=>{})},
+  addbill:()=>openExp(null,'bill'),rent:()=>openExp(null,'bill',{cat:'home',what:T('rentW')})})[b.dataset.a]()});
+$('view').addEventListener('change',e=>{const c=e.target.dataset.claim;if(c){const x=raw.find(y=>y.id===c);if(x)store.put('entries',{...x,paid:e.target.checked});return}
+  if(e.target.name==='scope'){scope=e.target.value;render()}});
+$('add').onclick=()=>openExp();$('setBtn').onclick=openSet;
+$('prev').onclick=()=>{ym=Money.addMonth(ym,-1);render()};$('next').onclick=()=>{ym=Money.addMonth(ym,1);render()};
+document.querySelectorAll('[data-tab]').forEach(b=>b.onclick=()=>{tab=b.dataset.tab;filter='';claims=false;render()});
+$('lang').onclick=e=>{const b=e.target.closest('[data-lang]');if(b){lang=b.dataset.lang;ls.set('lang',lang);render()}};
+document.querySelectorAll('[data-close]').forEach(b=>b.onclick=()=>b.closest('dialog').close());
+render();
+try{store=cfg?await cloudStore():localStore();store.open()}catch(e){console.error(e);state='fail';render()}
+</script>
+</body>
+</html>
